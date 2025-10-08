@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>𝗔𝗗𝗦 𝗧𝗢 𝗘𝗔𝗥𝗡𝗜𝗡𝗚 𝗠𝗢𝗡𝗘𝗬</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src='//libtl.com/sdk.js' data-zone='10009129' data-sdk='show_10009129'></script>
+    <style>
+        :root {
+            --primary-color: #4A90E2; /* Blue */
+            --primary-dark: #357ABD;
+            --secondary-color: #50E3C2; /* Teal */
+            --accent-color: #F5A623; /* Orange */
+            --bg-light: #F8F9FA;
+            --bg-dark: #1C2833;
+            --card-bg-light: #FFFFFF;
+            --card-bg-dark: #273746;
+            --text-dark: #212529;
+            --text-light: #EAECEE;
+            --border-color-light: #E0E0E0;
+            --border-color-dark: #425A70;
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+            --transition: all 0.3s ease-in-out;
+            --shadow-light: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            --header-bg: linear-gradient(145deg, #2C3E50, #17202A);
+            --card-bg: var(--card-bg-dark);
+            --text-primary: var(--text-light);
+            --text-secondary: #ABB2B9;
+            --border-color: var(--border-color-dark);
+            --input-bg: #2C3E50;
+            --input-border: var(--border-color-dark);
+            --button-bg-secondary: var(--border-color-dark);
+            --button-text-secondary: var(--secondary-color);
+            --toggle-bg: #425A70;
+            --shadow: var(--shadow-dark);
+        }
+
+        body:not(.dark-mode) {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            --header-bg: linear-gradient(145deg, var(--primary-color), var(--primary-dark));
+            --card-bg: var(--card-bg-light);
+            --text-primary: var(--text-dark);
+            --text-secondary: #6c757d;
+            --border-color: var(--border-color-light);
+            --input-bg: #F1F3F5;
+            --input-border: #DEE2E6;
+            --button-bg-secondary: #E9ECEF;
+            --button-text-secondary: var(--primary-color);
+            --toggle-bg: #E9ECEF;
+            --shadow: var(--shadow-light);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color var(--transition), color var(--transition);
+        }
+
+        .app-container { max-width: 480px; margin: 0 auto; position: relative; }
+
+        .header {
+            height: 180px;
+            background: var(--header-bg);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-light);
+            border-bottom-left-radius: var(--border-radius);
+            border-bottom-right-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title { font-size: 1.6rem; font-weight: 700; z-index: 2; letter-spacing: 0.5px; }
+
+        .theme-toggle {
+            position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%;
+            background: var(--toggle-bg); display: flex; align-items: center; justify-content: center;
+            color: var(--text-primary); font-size: 1rem; cursor: pointer; z-index: 10;
+            transition: var(--transition); border: 1px solid var(--border-color);
+        }
+        .theme-toggle:hover { opacity: 0.8; transform: scale(1.05); }
+
+        .profile-section { margin-top: -60px; padding: 0 20px; position: relative; z-index: 2; }
+        .profile-card {
+            background: var(--card-bg); border-radius: var(--border-radius); padding: 70px 20px 20px;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            position: relative; text-align: center; transition: var(--transition);
+        }
+        .profile-pic {
+            position: absolute; top: -45px; left: 50%; transform: translateX(-50%);
+            width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--card-bg);
+            object-fit: cover; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); background: var(--primary-color);
+        }
+        .profile-name {
+            font-size: 1.3rem; font-weight: 600; margin-bottom: 5px; display: flex;
+            align-items: center; justify-content: center; color: var(--text-primary);
+        }
+        .edit-name-btn { background: none; border: none; color: var(--primary-color); margin-left: 8px; cursor: pointer; font-size: 0.8rem; transition: var(--transition); opacity: 0.8; }
+        .edit-name-btn:hover { opacity: 1; transform: scale(1.1); }
+        .points-display { display: inline-flex; align-items: center; background: rgba(74, 144, 226, 0.1); padding: 6px 15px; border-radius: 50px; margin-top: 8px; font-weight: 600; color: var(--primary-color); font-size: 0.9rem; }
+        .points-display i { margin-right: 6px; color: var(--primary-color); }
+        .stats-display { display: flex; justify-content: space-around; gap: 12px; margin-top: 18px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-weight: 600; color: var(--text-primary); margin-bottom: 2px; font-size: 1.1rem; }
+        .stat-label { font-size: 0.7rem; opacity: 0.8; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .content-section { padding: 20px; margin-bottom: 80px; }
+        .section-title { display: flex; align-items: center; margin-bottom: 18px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); }
+        .section-title i { margin-right: 10px; color: var(--primary-color); font-size: 1.1rem; }
+
+        .task-card {
+            background: var(--card-bg); border-radius: var(--border-radius); padding: 20px; margin-bottom: 20px;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color); transition: var(--transition);
+        }
+        .task-card:hover { transform: translateY(-3px); }
+        .task-header { display: flex; align-items: center; margin-bottom: 15px; }
+        .task-icon { width: 38px; height: 38px; border-radius: 50%; background: rgba(74, 144, 226, 0.1); display: flex; align-items: center; justify-content: center; margin-right: 12px; color: var(--primary-color); font-size: 1rem; }
+        .task-title { font-weight: 600; flex: 1; color: var(--text-primary); }
+        .reward-badge { background: rgba(245, 166, 35, 0.1); color: var(--accent-color); padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+        .task-description { color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6; font-size: 0.9rem; }
+        .progress-container { margin-bottom: 18px; }
+        .progress-text { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.75rem; color: var(--text-secondary); }
+        .progress-bar { height: 8px; background: var(--input-bg); border-radius: 4px; overflow: hidden; }
+        .progress { height: 100%; background: var(--primary-color); border-radius: 4px; transition: width 0.5s ease; }
+        
+        .btn { display: block; width: 100%; padding: 14px; border-radius: var(--border-radius-sm); border: none; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: var(--transition); text-align: center; text-decoration: none; font-family: 'Inter', sans-serif; }
+        .btn-primary { background: var(--primary-color); color: white; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(74, 144, 226, 0.3); }
+        .btn-primary:disabled { background-color: #bdc3c7; cursor: not-allowed; box-shadow: none; transform: none; }
+        .input-field { width: 100%; padding: 12px 14px; border-radius: var(--border-radius-sm); border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font-size: 0.95rem; transition: var(--transition); }
+        .input-field:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2); }
+        .status-message { text-align: center; margin-top: 15px; font-size: 0.85rem; min-height: 20px; padding: 10px; border-radius: var(--border-radius-sm); }
+        .success-message { background: rgba(80, 227, 194, 0.1); color: #50E3C2; border: 1px solid rgba(80, 227, 194, 0.3); }
+        .error-message { background: rgba(230, 74, 74, 0.1); color: #E64A4A; border: 1px solid rgba(230, 74, 74, 0.3); }
+        
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); display: flex; justify-content: space-around;
+            padding: 10px 0; box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.08); z-index: 100; max-width: 480px; margin: 0 auto;
+            border-top: 1px solid var(--border-color); border-top-left-radius: var(--border-radius); border-top-right-radius: var(--border-radius);
+        }
+        body.dark-mode .bottom-nav { box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.3); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; font-size: 0.7rem; font-weight: 500; flex: 1; transition: var(--transition); }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 4px; transition: var(--transition); }
+        .nav-item.active { color: var(--primary-color); transform: translateY(-3px); }
+        .nav-item.active i { transform: scale(1.1); }
+
+        .ad-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .ad-modal-overlay.show { opacity: 1; pointer-events: all; }
+        .ad-modal { background: var(--card-bg); border-radius: var(--border-radius); width: 90%; max-width: 380px; padding: 25px; text-align: center; transform: scale(0.9); transition: transform 0.3s ease; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); position: relative; }
+        .ad-modal-overlay.show .ad-modal { transform: scale(1); }
+        .ad-modal-title { font-size: 1.2rem; margin-bottom: 15px; color: var(--primary-color); font-weight: 600; }
+        .spinner { width: 45px; height: 45px; border: 4px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; margin: 15px auto; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .developer-footer { text-align: center; padding: 15px; font-size: 0.8rem; color: var(--text-secondary); margin-top: 20px; border-top: 1px solid var(--border-color);}
+        .developer-link { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+        
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #2C3E50; color: white; padding: 12px 22px; border-radius: 30px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); z-index: 1000; opacity: 0; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); font-size: 0.9rem; pointer-events: none;}
+        .toast.show { opacity: 1; bottom: 95px; }
+
+        .game-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="theme-toggle" id="themeToggle"><i class="fas fa-sun"></i></button>
+            <h1 class="header-title">𝗔𝗗𝗦 𝗧𝗢 𝗘𝗔𝗥𝗡</h1>
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-card">
+                <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="Profile" class="profile-pic" id="profilePic">
+                <h2 class="profile-name" id="profileNameDisplay">...</h2>
+                <div class="points-display" id="userPointsDisplay"><i class="fas fa-coins"></i> 0 Points</div>
+                <div class="stats-display">
+                    <div class="stat-item"><div class="stat-value" id="adsWatchedToday">0</div><div class="stat-label">Today</div></div>
+                    <div class="stat-item"><div class="stat-value" id="adsLeftToday">0</div><div class="stat-label">Left</div></div>
+                    <div class="stat-item"><div class="stat-value" id="totalAdsWatched">0</div><div class="stat-label">Total</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section" id="mainContent"></div>
+
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="#" class="nav-item" data-page="tasks"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="#" class="nav-item" data-page="bonus"><i class="fas fa-gift"></i><span>Bonus</span></a>
+            <a href="#" class="nav-item" data-page="withdraw"><i class="fas fa-wallet"></i><span>Withdraw</span></a>
+            <a href="#" class="nav-item" data-page="referral"><i class="fas fa-share-alt"></i><span>Referral</span></a>
+        </div>
+
+        <div class="ad-modal-overlay" id="adModal">
+            <div class="ad-modal">
+                <h3 class="ad-modal-title" id="adModalTitle">Loading Ad...</h3>
+                <div class="spinner" id="adSpinner"></div>
+                <p class="ad-status" id="adStatusMessage">Please wait...</p>
+                <button class="btn btn-primary" id="adCloseBtn" style="display: none;">Close & Claim</button>
+            </div>
+        </div>
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            APP_NAME: "Ads to Earning25",
+            ADS_PER_DAY_LIMIT: 5000,
+            POINTS_PER_AD: 5,
+            MIN_WITHDRAW_POINTS: 400,
+            REFERRAL_BONUS_REFERRER: 10,
+            REFERRAL_BONUS_REFEREE: 5,
+            GAME_REWARD_DELAY_MS: 30000, // 30 seconds
+            MONETAG_AD_FUNCTION_NAME: 'show_9490059',
+            TELEGRAM_BOT_TOKEN: "7354534121:AAHssrmmk3zam5STFXWnOjNRqKyexOjXvmE",
+            TELEGRAM_CHAT_ID: "-1002783990004",
+            DEVELOPER_TELEGRAM_PROFILE_LINK: "https://t.me/freeinternet_bd25",
+            REFERRAL_BOT_LINK: "https://t.me/Ads_to_Earning25_bot",
+            BONUS_CHANNELS: [
+                { id: 'tg_official_channel', name: 'Official Channel', link: "https://t.me/freeinternet_bd25", reward: 5, icon: 'fab fa-telegram-plane' },
+                { id: 'tg_support_group', name: 'Support Group', link: "https://t.me/safreenetbd", reward: 5, icon: 'fas fa-headset' },
+                { id: 'yt_community', name: 'Youtube Community', link: "https://youtube.com/@gaming_xa1?si=1_iAFpbbvqrENgTD", reward: 10, icon: 'fab fa-youtube' }
+            ]
+        };
+
+        const dom = {
+            themeToggleBtn: document.getElementById('themeToggle'),
+            profileNameDisplay: document.getElementById('profileNameDisplay'),
+            profilePic: document.getElementById('profilePic'),
+            userPointsDisplay: document.getElementById('userPointsDisplay'),
+            adsWatchedTodayEl: document.getElementById('adsWatchedToday'),
+            adsLeftTodayEl: document.getElementById('adsLeftToday'),
+            totalAdsWatchedEl: document.getElementById('totalAdsWatched'),
+            mainContent: document.getElementById('mainContent'),
+            bottomNavItems: document.querySelectorAll('.bottom-nav .nav-item'),
+            adModal: document.getElementById('adModal'),
+            adModalTitle: document.getElementById('adModalTitle'),
+            adSpinner: document.getElementById('adSpinner'),
+            adStatusMessage: document.getElementById('adStatusMessage'),
+            adCloseBtn: document.getElementById('adCloseBtn'),
+            toast: document.getElementById('toast'),
+        };
+
+        let currentUser = {};
+
+        const defaultUser = () => ({
+            name: 'Guest User', telegramId: null, photoUrl: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png',
+            points: 0, adsWatchedToday: 0, totalAdsWatchedLifetime: 0, lastAdWatchDate: null,
+            claimedBonuses: [], referralCode: generateReferralCode(), referredBy: null, referredUsers: [], claimedGames: []
+        });
+        
+        const showToast = (message) => {
+            dom.toast.textContent = message;
+            dom.toast.classList.add('show');
+            setTimeout(() => dom.toast.classList.remove('show'), 3000);
+        };
+        const generateId = () => Math.random().toString(36).substring(2, 10);
+        const generateReferralCode = generateId;
+
+        const Storage = {
+            get: (key, defaultValue = {}) => JSON.parse(localStorage.getItem(key)) || defaultValue,
+            set: (key, value) => localStorage.setItem(key, JSON.stringify(value))
+        };
+
+        const saveUserState = () => {
+            const deviceId = localStorage.getItem('galaxyEarnDeviceId');
+            let allUsers = Storage.get('galaxyEarnAllUsers');
+            allUsers[deviceId] = currentUser;
+            Storage.set('galaxyEarnAllUsers', allUsers);
+        };
+
+        const loadUserState = () => {
+            let deviceId = localStorage.getItem('galaxyEarnDeviceId');
+            if (!deviceId) {
+                deviceId = generateId();
+                localStorage.setItem('galaxyEarnDeviceId', deviceId);
+            }
+            let allUsers = Storage.get('galaxyEarnAllUsers');
+            currentUser = allUsers[deviceId] || defaultUser();
+            if (!currentUser.claimedGames) currentUser.claimedGames = [];
+            if (!currentUser.referralCode) currentUser.referralCode = generateReferralCode();
+            if (!currentUser.referredUsers) currentUser.referredUsers = [];
+            
+            const today = new Date().toLocaleDateString();
+            if (currentUser.lastAdWatchDate !== today) {
+                currentUser.adsWatchedToday = 0;
+                currentUser.lastAdWatchDate = today;
+                currentUser.claimedGames = []; // Reset claimed games daily
+            }
+            saveUserState(); updateUI();
+        };
+
+        const processInitialReferral = () => {
+            if (currentUser.referredBy) return; // Already referred
+
+            const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+            if (!startParam) return;
+
+            const allUsers = Storage.get('galaxyEarnAllUsers', {});
+            let referrerId = null;
+            let referrer = null;
+
+            for (const deviceId in allUsers) {
+                if (allUsers[deviceId].referralCode === startParam) {
+                    referrerId = deviceId;
+                    referrer = allUsers[deviceId];
+                    break;
+                }
+            }
+            
+            const currentDeviceId = localStorage.getItem('galaxyEarnDeviceId');
+            if (referrer && referrerId !== currentDeviceId) {
+                currentUser.referredBy = referrerId;
+                currentUser.points += CONFIG.REFERRAL_BONUS_REFEREE;
+                
+                if (!referrer.referredUsers) referrer.referredUsers = [];
+                referrer.referredUsers.push(currentDeviceId);
+                referrer.points += CONFIG.REFERRAL_BONUS_REFERRER;
+                
+                allUsers[referrerId] = referrer;
+                Storage.set('galaxyEarnAllUsers', allUsers);
+                saveUserState();
+                updateUI();
+                showToast(`Welcome! You earned ${CONFIG.REFERRAL_BONUS_REFEREE} bonus points!`);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserState();
+            processInitialReferral(); // Handle referral on app start
+            applyTheme(localStorage.getItem('galaxyEarnTheme') || 'light');
+            navigateTo('home');
+
+            dom.themeToggleBtn.addEventListener('click', toggleTheme);
+            dom.bottomNavItems.forEach(item => item.addEventListener('click', e => {
+                e.preventDefault(); navigateTo(item.dataset.page);
+            }));
+            dom.adCloseBtn.addEventListener('click', closeAdModalAndReward);
+            
+            if (localStorage.getItem('galaxyEarnIsAdmin') === 'true') {
+                 const devFooter = document.querySelector('.developer-footer');
+                 if (devFooter) {
+                    const adminLink = document.createElement('a');
+                    adminLink.href = 'admin_panel.html';
+                    adminLink.className = 'developer-link';
+                    adminLink.style.marginLeft = '10px';
+                    adminLink.textContent = '— Admin Panel';
+                    devFooter.appendChild(adminLink);
+                 }
+            }
+        });
+
+        const applyTheme = (theme) => {
+            document.body.classList.toggle('dark-mode', theme === 'dark');
+            dom.themeToggleBtn.innerHTML = theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('galaxyEarnTheme', theme);
+        };
+        const toggleTheme = () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+
+        const updateUI = () => {
+            dom.profileNameDisplay.innerHTML = `${currentUser.name}<button class="edit-name-btn" id="editNameBtn"><i class="fas fa-pencil-alt"></i></button>`;
+            document.getElementById('editNameBtn').addEventListener('click', promptForNewName);
+            dom.userPointsDisplay.innerHTML = `<i class="fas fa-coins"></i> ${currentUser.points} Points`;
+            dom.adsWatchedTodayEl.textContent = currentUser.adsWatchedToday;
+            dom.adsLeftTodayEl.textContent = Math.max(0, CONFIG.ADS_PER_DAY_LIMIT - currentUser.adsWatchedToday);
+            dom.totalAdsWatchedEl.textContent = currentUser.totalAdsWatchedLifetime;
+            dom.profilePic.src = currentUser.photoUrl;
+        };
+        
+        const promptForNewName = () => {
+            const newName = prompt("Enter new name:", currentUser.name);
+            if (!newName?.trim()) return;
+            if (newName.trim() === "ENABLE_ADMIN_PANEL_25") {
+                localStorage.setItem('galaxyEarnIsAdmin', 'true');
+                showToast("Admin Panel enabled! Reloading...");
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                currentUser.name = newName.trim();
+                updateUI(); saveUserState(); showToast("Name updated!");
+            }
+        };
+
+        const navigateTo = (page) => {
+            document.querySelector('.nav-item.active')?.classList.remove('active');
+            document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+            const renderers = { 'home': renderHomePage, 'tasks': renderTasksPage, 'bonus': renderBonusPage, 'withdraw': renderWithdrawPage, 'referral': renderReferralPage };
+            if (renderers[page]) renderers[page]();
+            updateUI();
+        };
+        
+        const renderHomePage = () => {
+            dom.mainContent.innerHTML = `
+                <div class="task-card">
+                    <h2 class="section-title"><i class="fas fa-home"></i> Welcome Back!</h2>
+                    <p class="task-description">Hello ${currentUser.name.split(' ')[0]}, continue your journey to earn points by completing tasks.</p>
+                </div>
+                <div class="task-card">
+                    <h2 class="section-title"><i class="fas fa-rocket"></i> Quick Actions</h2>
+                     <button class="btn btn-primary" onclick="navigateTo('tasks')" style="margin-bottom:10px;"><i class="fas fa-play"></i> Watch an Ad</button>
+                     <button class="btn" onclick="navigateTo('referral')" style="background:var(--button-bg-secondary); color:var(--button-text-secondary);"><i class="fas fa-share-alt"></i> Invite a Friend</button>
+                </div>
+                <div class="developer-footer">Developed by <a href="${CONFIG.DEVELOPER_TELEGRAM_PROFILE_LINK}" target="_blank" class="developer-link">SOJIB ALOM</a></div>`;
+        };
+
+        const renderTasksPage = () => {
+            const adsLeft = Math.max(0, CONFIG.ADS_PER_DAY_LIMIT - currentUser.adsWatchedToday);
+            const progress = (currentUser.adsWatchedToday / CONFIG.ADS_PER_DAY_LIMIT) * 100;
+            const games = Storage.get('galaxyEarnGames', []);
+
+            let gamesHtml = '<div class="game-grid">';
+            if (games.length > 0) {
+                gamesHtml += games.map(game => {
+                    const isClaimed = currentUser.claimedGames.includes(game.id);
+                    return `
+                    <div class="task-card">
+                        <div class="task-header">
+                            <div class="task-icon"><i class="${game.icon || 'fas fa-gamepad'}"></i></div>
+                            <div class="task-title">${game.title}</div>
+                            <div class="reward-badge">+${game.reward}</div>
+                        </div>
+                        <p class="task-description">Play this game to earn bonus points. Reward is given once per day.</p>
+                        <button class="btn btn-primary" onclick="handlePlayGame('${game.id}', '${game.url}', ${game.reward})" ${isClaimed ? 'disabled' : ''}>
+                           ${isClaimed ? 'Reward Claimed' : 'Play & Earn'}
+                        </button>
+                    </div>`;
+                }).join('');
+            } else {
+                 gamesHtml += `<p class="task-description" style="text-align:center;">No games available right now. Check back later!</p>`;
+            }
+            gamesHtml += '</div>';
+
+            dom.mainContent.innerHTML = `
+                <div class="task-card">
+                    <div class="task-header"><div class="task-icon"><i class="fas fa-ad"></i></div><div class="task-title">Watch Ads</div><div class="reward-badge">+${CONFIG.POINTS_PER_AD}</div></div>
+                    <p class="task-description">Watch ads to earn points. Limit: ${CONFIG.ADS_PER_DAY_LIMIT} per day.</p>
+                    <div class="progress-container">
+                        <div class="progress-text"><span>${currentUser.adsWatchedToday}/${CONFIG.ADS_PER_DAY_LIMIT} watched</span><span>${adsLeft} left</span></div>
+                        <div class="progress-bar"><div class="progress" style="width: ${progress}%"></div></div>
+                    </div>
+                    <button class="btn btn-primary" id="watchDailyAdBtn" ${adsLeft <= 0 ? 'disabled' : ''}><i class="fas fa-play"></i> Watch Ad</button>
+                </div>
+                <h2 class="section-title" style="margin-top: 30px;"><i class="fas fa-gamepad"></i> Play Games & Earn</h2>
+                ${gamesHtml}`;
+            if (adsLeft > 0) document.getElementById('watchDailyAdBtn').addEventListener('click', handleWatchDailyAd);
+        };
+        
+        const renderWithdrawPage = () => {
+            dom.mainContent.innerHTML = `
+                <div class="task-card">
+                    <h2 class="section-title"><i class="fas fa-wallet"></i> Withdraw Points</h2>
+                    <p class="task-description">Minimum withdrawal is <b>${CONFIG.MIN_WITHDRAW_POINTS} points</b>.</p>
+                    <div style="margin-bottom:15px;"><label class="input-label">Amount (Points)</label><input type="number" id="withdrawAmountInput" class="input-field" placeholder="e.g., ${CONFIG.MIN_WITHDRAW_POINTS}"></div>
+                    <div style="margin-bottom:15px;"><label class="input-label">Payment Method</label><select id="withdrawMethodSelect" class="input-field" style="appearance:none;"><option value="">Select method...</option><option>Telegram Mini bot code 400 Points</option><option>Telegram Mini Bot Code 800 Points</option></select></div>
+                    <div style="margin-bottom:15px;"><label class="input-label">Your Telegram Username</label><input type="text" id="withdrawAccountInput" class="input-field" placeholder="@your_username"></div>
+                    <button class="btn btn-primary" id="submitWithdrawBtn"><i class="fas fa-paper-plane"></i> Submit Request</button>
+                    <p class="status-message" id="withdrawStatusMsg"></p>
+                </div>`;
+            document.getElementById('submitWithdrawBtn').addEventListener('click', handleSubmitWithdrawal);
+        };
+        
+        // --- CORE LOGIC ---
+        let adRewardPending = false;
+        
+        const handleWatchDailyAd = () => {
+            if (currentUser.adsWatchedToday >= CONFIG.ADS_PER_DAY_LIMIT) { showToast("Daily ad limit reached!"); return; }
+            adRewardPending = true;
+            dom.adModal.classList.add('show');
+            dom.adModalTitle.textContent = "Loading Ad...";
+            dom.adSpinner.style.display = 'block'; dom.adCloseBtn.style.display = 'none';
+            dom.adStatusMessage.textContent = "Please wait while we load the ad...";
+
+            if (CONFIG.MONETAG_AD_FUNCTION_NAME && typeof window[CONFIG.MONETAG_AD_FUNCTION_NAME] === 'function') {
+                try { window[CONFIG.MONETAG_AD_FUNCTION_NAME](); } catch (e) { console.error(e) }
+            }
+            setTimeout(() => { // Simulate ad completion
+                if (adRewardPending) {
+                    dom.adSpinner.style.display = 'none';
+                    dom.adStatusMessage.textContent = "Ad completed! Claim your reward.";
+                    dom.adCloseBtn.style.display = 'block';
+                }
+            }, 7000);
+        };
+        
+        const closeAdModalAndReward = () => {
+            dom.adModal.classList.remove('show');
+            if (adRewardPending) {
+                currentUser.points += CONFIG.POINTS_PER_AD;
+                currentUser.adsWatchedToday++;
+                currentUser.totalAdsWatchedLifetime++;
+                updateUI(); saveUserState();
+                showToast(`+${CONFIG.POINTS_PER_AD} points earned!`);
+                if(document.querySelector('.nav-item[data-page="tasks"].active')) {
+                    renderTasksPage(); // Re-render to update progress bar
+                }
+            }
+            adRewardPending = false;
+        };
+
+        const handlePlayGame = (gameId, gameUrl, reward) => {
+            if (currentUser.claimedGames.includes(gameId)) {
+                showToast("You've already claimed the reward for this game today.");
+                return;
+            }
+            window.open(gameUrl, '_blank');
+            showToast(`Playing game... Come back in ${CONFIG.GAME_REWARD_DELAY_MS/1000} seconds to claim your reward.`);
+            
+            setTimeout(() => {
+                if (!currentUser.claimedGames.includes(gameId)) {
+                    currentUser.points += reward;
+                    currentUser.claimedGames.push(gameId);
+                    saveUserState();
+                    showToast(`+${reward} points for playing!`);
+                    renderTasksPage(); // Re-render to update button state
+                }
+            }, CONFIG.GAME_REWARD_DELAY_MS);
+        };
+        
+        const handleSubmitWithdrawal = () => {
+            const amount = parseInt(document.getElementById('withdrawAmountInput').value);
+            const method = document.getElementById('withdrawMethodSelect').value;
+            const account = document.getElementById('withdrawAccountInput').value.trim();
+            const statusMsg = document.getElementById('withdrawStatusMsg');
+            
+            statusMsg.className = 'status-message';
+            if (isNaN(amount) || amount < CONFIG.MIN_WITHDRAW_POINTS) {
+                statusMsg.textContent = `Minimum withdrawal is ${CONFIG.MIN_WITHDRAW_POINTS} points.`;
+                return statusMsg.classList.add('error-message');
+            }
+            if (amount > currentUser.points) {
+                statusMsg.textContent = "You don't have enough points.";
+                return statusMsg.classList.add('error-message');
+            }
+            if (!method || !account) {
+                statusMsg.textContent = "Please fill all fields.";
+                return statusMsg.classList.add('error-message');
+            }
+
+            const deviceId = localStorage.getItem('galaxyEarnDeviceId');
+            let withdrawals = Storage.get('galaxyEarnWithdrawals', []);
+            withdrawals.push({
+                id: generateId(), deviceId: deviceId, userName: currentUser.name,
+                amount, method, account, status: 'pending', date: new Date().toISOString()
+            });
+            Storage.set('galaxyEarnWithdrawals', withdrawals);
+            
+            currentUser.points -= amount;
+            updateUI(); saveUserState();
+            statusMsg.textContent = "Request submitted successfully!";
+            statusMsg.classList.add('success-message');
+            document.getElementById('withdrawAmountInput').value = "";
+            document.getElementById('withdrawAccountInput').value = "";
+        };
+
+        const handleManualReferral = () => {
+            const code = document.getElementById('manualReferralInput').value.trim();
+            const statusMsg = document.getElementById('manualReferralStatus');
+            statusMsg.className = 'status-message'; statusMsg.textContent = '';
+            if (!code) { statusMsg.textContent = 'Please enter a code.'; return statusMsg.classList.add('error-message'); }
+
+            const allUsers = Storage.get('galaxyEarnAllUsers', {});
+            let referrerId = null; let referrer = null;
+            for (const deviceId in allUsers) {
+                if (allUsers[deviceId].referralCode === code) {
+                    referrerId = deviceId; referrer = allUsers[deviceId]; break;
+                }
+            }
+            const currentDeviceId = localStorage.getItem('galaxyEarnDeviceId');
+            if (!referrer) { statusMsg.textContent = 'Invalid referral code.'; return statusMsg.classList.add('error-message');}
+            if (referrerId === currentDeviceId) { statusMsg.textContent = 'You cannot use your own code.'; return statusMsg.classList.add('error-message'); }
+            
+            currentUser.referredBy = referrerId;
+            currentUser.points += CONFIG.REFERRAL_BONUS_REFEREE;
+            
+            if (!referrer.referredUsers) referrer.referredUsers = [];
+            referrer.referredUsers.push(currentDeviceId);
+            referrer.points += CONFIG.REFERRAL_BONUS_REFERRER;
+            
+            allUsers[referrerId] = referrer;
+            Storage.set('galaxyEarnAllUsers', allUsers);
+            saveUserState();
+
+            statusMsg.textContent = `Success! You earned ${CONFIG.REFERRAL_BONUS_REFEREE} bonus points.`;
+            statusMsg.classList.add('success-message');
+            showToast('Referral successful!');
+            setTimeout(() => navigateTo('referral'), 1500);
+        };
+        
+        // --- PAGE RENDERERS ---
+        const renderBonusPage = () => { dom.mainContent.innerHTML = `<div class="task-card"><h2 class="section-title"><i class="fas fa-gift"></i> Bonus</h2><p class="task-description">Bonus tasks will be available soon.</p></div>`; };
+        
+        const renderReferralPage = () => {
+            const referralLink = `${CONFIG.REFERRAL_BOT_LINK}?start=${currentUser.referralCode}`;
+            const referredCount = currentUser.referredUsers?.length || 0;
+            const referralEarnings = referredCount * CONFIG.REFERRAL_BONUS_REFERRER;
+
+            let manualReferralSection = '';
+            if (!currentUser.referredBy) {
+                manualReferralSection = `
+                <div class="task-card">
+                    <h3 class="section-title" style="margin-bottom: 10px; font-size: 1rem;"><i class="fas fa-user-plus"></i> Enter Referral Code</h3>
+                    <p class="task-description">Did a friend give you a code? Enter it here to get a welcome bonus!</p>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <input type="text" id="manualReferralInput" class="input-field" placeholder="Enter code">
+                        <button class="btn btn-primary" id="submitManualReferralBtn" style="width: auto; padding: 12px 20px;">Claim</button>
+                    </div>
+                    <p class="status-message" id="manualReferralStatus"></p>
+                </div>`;
+            }
+
+            dom.mainContent.innerHTML = `
+                <div class="task-card">
+                    <h2 class="section-title"><i class="fas fa-share-alt"></i> Invite Friends, Earn More!</h2>
+                    <p class="task-description">Share your unique link with friends. When they join, you both get bonus points!</p>
+                    
+                    <div style="background: var(--input-bg); padding: 15px; border-radius: var(--border-radius-sm); margin-bottom: 15px; text-align: center;">
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px;">YOUR REFERRAL LINK</p>
+                        <b id="referralLinkText" style="color: var(--primary-color); word-break: break-all;">${referralLink}</b>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button class="btn" id="copyLinkBtn" style="background:var(--button-bg-secondary); color:var(--button-text-secondary);"><i class="fas fa-copy"></i> Copy Link</button>
+                        <a href="https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Join Ads to Earning and get free points!')}" target="_blank" class="btn btn-primary"><i class="fab fa-telegram-plane"></i> Share</a>
+                    </div>
+                </div>
+                
+                <div class="task-card">
+                     <div class="stats-display">
+                        <div class="stat-item">
+                            <div class="stat-value">${referredCount}</div>
+                            <div class="stat-label">Friends Joined</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value"><i class="fas fa-coins" style="color:var(--accent-color); font-size: 0.9em; margin-right: 4px;"></i>${referralEarnings}</div>
+                            <div class="stat-label">Total Earnings</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${manualReferralSection}
+
+                <div class="task-card">
+                    <h3 class="section-title" style="margin-bottom: 10px; font-size: 1rem;"><i class="fas fa-question-circle"></i> How It Works</h3>
+                    <ul style="list-style: none; padding-left: 0; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.8;">
+                        <li style="display: flex; align-items: center; margin-bottom: 8px;"><div class="task-icon" style="width: 28px; height: 28px; font-size: 0.8rem; margin-right: 12px;">1</div> Share your referral link.</li>
+                        <li style="display: flex; align-items: center; margin-bottom: 8px;"><div class="task-icon" style="width: 28px; height: 28px; font-size: 0.8rem; margin-right: 12px;">2</div> Your friend joins using your link.</li>
+                        <li style="display: flex; align-items: center; margin-bottom: 8px;"><div class="task-icon" style="width: 28px; height: 28px; font-size: 0.8rem; margin-right: 12px;">3</div> You get <b>${CONFIG.REFERRAL_BONUS_REFERRER} points</b>.</li>
+                        <li style="display: flex; align-items: center;"><div class="task-icon" style="width: 28px; height: 28px; font-size: 0.8rem; margin-right: 12px;">4</div> Your friend gets <b>${CONFIG.REFERRAL_BONUS_REFEREE} points</b>.</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                const link = document.getElementById('referralLinkText').innerText;
+                navigator.clipboard.writeText(link).then(() => {
+                    showToast('Referral link copied!');
+                }, () => {
+                    showToast('Failed to copy link.');
+                });
+            });
+
+            if (!currentUser.referredBy) {
+                document.getElementById('submitManualReferralBtn').addEventListener('click', handleManualReferral);
+            }
+        };
+
+    </script>
+</body>
+</html>
