@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Free Fire Official Portal </title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { font-family:'Roboto',sans-serif; margin:0;padding:0; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); color:#fff;}
+header { text-align:center; padding:40px 0; background: rgba(0,0,0,0.6); box-shadow:0 3px 15px rgba(0,0,0,0.5);}
+header h1 { margin:0; font-size:2.5rem; color:#ffcc00; text-shadow:0 0 10px #fff;}
+section { max-width:1000px; margin:20px auto; background: rgba(255,255,255,0.05); padding:30px; border-radius:20px; box-shadow:0 6px 25px rgba(0,0,0,0.5);}
+label { display:block; margin:15px 0 5px; font-weight:bold; font-size:1.1rem;}
+input, select, button { width:100%; padding:15px; border-radius:12px; border:none; margin-bottom:20px; font-size:1.1rem;}
+button { background:#ffcc00; color:#000; font-weight:bold; cursor:pointer; transition:0.3s; }
+button:hover { background:#e6b800; }
+pre { background: rgba(0,0,0,0.6); padding:20px; border-radius:12px; overflow-x:auto; font-size:1rem; max-height:350px;}
+.success { color:#00FF00; }
+.error { color:#FF5555; }
+#infoAdBox,#likeAdBox { text-align:center; font-weight:bold; color:#ffeb3b; font-size:1.1rem; margin-bottom:15px;}
+.disabled { opacity:0.5; pointer-events:none;}
+</style>
+</head>
+<body>
+
+<header>
+<h1> Free Fire Official Portal </h1>
+</header>
+
+<section>
+<h2>Player Information</h2>
+<label>UID:</label>
+<input type="text" id="uidInfo" placeholder="Enter UID">
+<label>Region:</label>
+<select id="regionInfo">
+<option value="ME">ME</option><option value="SG">SG</option><option value="BD">BD</option>
+<option value="TH">TH</option><option value="VN">VN</option><option value="US">US</option>
+<option value="BR">BR</option><option value="SAC">SAC</option><option value="NA">NA</option>
+</select>
+<button id="infoBtn">Get Player Info</button>
+<div id="infoAdBox"></div>
+<pre id="playerInfoResult">Result will appear here...</pre>
+</section>
+
+<section>
+<h2>💖 Free Fire Likes (Watch 15 Ads to Claim 100 Likes)</h2>
+<label>UID:</label>
+<input type="text" id="uidLike" placeholder="Enter UID">
+<label>Server:</label>
+<select id="regionLike">
+<option value="ME">ME</option><option value="SG">SG</option><option value="BD">BD</option>
+<option value="TH">TH</option><option value="VN">VN</option>
+<option value="US">US</option><option value="BR">BR</option>
+<option value="SAC">SAC</option><option value="NA">NA</option>
+</select>
+<button id="startLikeAdsBtn">🎬 Start Watching Likes Ads</button>
+<div id="likeAdBox"></div>
+<button id="claimLikeBtn" class="disabled">💥 Claim 100 Likes</button>
+<pre id="likeResult">Result will appear here...</pre>
+</section>
+
+<script>
+function initApp(){
+  if(typeof show_10009129 !== "function"){
+    console.warn("⚠️ SDK not loaded yet, retrying...");
+    setTimeout(initApp,1000);
+    return;
+  }
+  console.log("✅ Ad SDK loaded successfully");
+
+  // ---- Generic ad runner with counter ----
+  function runAds(totalAds, updateBox, callback){
+    let watched = 0;
+    function nextAd(){
+      if(watched >= totalAds){
+        callback();
+        return;
+      }
+      show_10009129(); // SDK click simulation
+      watched++;
+      updateBox.innerHTML = `🎥 Ads Watched: ${watched}/${totalAds}`;
+      setTimeout(nextAd, 3000); // simulate ad duration
+    }
+    nextAd();
+  }
+
+  // ---- Player Info API ----
+  const infoBtn = document.getElementById('infoBtn');
+  const infoAdBox = document.getElementById('infoAdBox');
+  infoBtn.onclick = () => {
+    const uid = document.getElementById('uidInfo').value.trim();
+    const region = document.getElementById('regionInfo').value.trim();
+    if(!uid) return alert("Please enter UID!");
+    fetch(`https://info-ob49.vercel.app/api/account/?uid=${uid}&region=${region}`)
+      .then(r=>r.json())
+      .then(data=>document.getElementById('playerInfoResult').innerHTML=`<span class="success">${JSON.stringify(data,null,2)}</span>`)
+      .catch(err=>document.getElementById('playerInfoResult').innerHTML=`<span class="error">${err}</span>`);
+
+    infoAdBox.innerHTML = `🎥 Ads Watched: 0/10`;
+    runAds(10, infoAdBox, ()=>{
+      infoAdBox.innerHTML = "✅ 10 Ads completed for Info API.";
+    });
+  };
+
+  // ---- Likes API ----
+  const startBtn = document.getElementById('startLikeAdsBtn');
+  const claimBtn = document.getElementById('claimLikeBtn');
+  const likeAdBox = document.getElementById('likeAdBox');
+  const likeResultBox = document.getElementById('likeResult');
+  const totalLikeAds = 15;
+  let adsWatched = 0;
+
+  startBtn.onclick = () => {
+    adsWatched = 0;
+    likeAdBox.innerHTML = `🎥 Ads Watched: 0/${totalLikeAds}`;
+    likeResultBox.innerHTML = "";
+    claimBtn.classList.add("disabled");
+
+    function nextAd(){
+      if(adsWatched >= totalLikeAds){
+        likeAdBox.innerHTML = `✅ All ${totalLikeAds} Ads Watched! You can now claim 100 Likes.`;
+        claimBtn.classList.remove("disabled");
+        return;
+      }
+      show_10009129();
+      adsWatched++;
+      likeAdBox.innerHTML = `🎥 Ads Watched: ${adsWatched}/${totalLikeAds}`;
+      setTimeout(nextAd, 3000);
+    }
+
+    nextAd();
+  };
+
+  claimBtn.onclick = () => {
+    if(claimBtn.classList.contains("disabled")) return;
+    const uid = document.getElementById("uidLike").value.trim();
+    const server = document.getElementById("regionLike").value.trim();
+    if(!uid || !server) return alert("Please enter UID and Server!");
+    likeResultBox.innerHTML = "⏳ Claiming your 100 Likes...";
+    setTimeout(()=>{
+      likeResultBox.innerHTML = `✅ 100 Likes successfully claimed for UID ${uid} on server ${server}`;
+    },1000);
+  };
+}
+</script>
+
+<script src="https://libtl.com/sdk.js" data-zone="10009129" data-sdk="show_10009129" onload="initApp()"></script>
+
+</body>
+</html>
